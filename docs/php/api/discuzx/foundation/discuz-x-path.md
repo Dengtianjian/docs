@@ -154,7 +154,7 @@ public static function pluginDir(): string
 
 ## 同目录
 
-- [DiscuzApp](/php/api/discuzx/foundation/discuz-x-app)
+- [Discuz 应用启动](/php/api/discuzx/foundation/discuz-x-app)
 - [DiscuzController](/php/api/discuzx/foundation/discuz-x-controller)
 - [DiscuzDeployment](/php/api/discuzx/foundation/discuz-x-deployment)
 - [DiscuzGBKJsonResponse](/php/api/discuzx/foundation/discuz-xgbk-json-response)

@@ -118,7 +118,7 @@ public static function utf16beToUTF8(&$str)
 
 ## 同目录
 
-- [DiscuzApp](/php/api/discuzx/foundation/discuz-x-app)
+- [Discuz 应用启动](/php/api/discuzx/foundation/discuz-x-app)
 - [DiscuzController](/php/api/discuzx/foundation/discuz-x-controller)
 - [DiscuzDeployment](/php/api/discuzx/foundation/discuz-x-deployment)
 - [DiscuzHookApp](/php/api/discuzx/foundation/discuz-x-hook-app)

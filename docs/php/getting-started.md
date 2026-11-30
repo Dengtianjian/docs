@@ -79,13 +79,13 @@ class Bootstrap
 ## 第二步：启动应用
 
 ```php
-use kernel\Discuz\Foundation\DiscuzApp;
+use kernel\Foundation\App;
 use gstudio_super_app\Setup\Bootstrap;
 
-new DiscuzApp(Bootstrap::class, "gstudio_super_app");
+new App(Bootstrap::class);
 ```
 
-`DiscuzApp` 是 Discuz 环境下的应用基类（自动接管 `IN_DISCUZ` 判断、表前缀、路径）；纯框架场景可直接用 `kernel\Foundation\App`。
+`App` 统一负责应用构造与装配；Discuz 的请求 URI、路径、表名等差异由 `Runtime` 处理。
 
 ## 第三步：定义路由与控制器
 

@@ -91,7 +91,7 @@ Schema::create("files", function ($table) {
 });
 ```
 
-建表 / 改表通常写在应用的 `Deployment/Install` 与 `Deployment/Upgrades` 里，随版本执行。
+建表 / 改表写在应用的 `Deployment/Migrations` 里，由 `Deployment::upgrade()` 按版本执行；首次安装的建表另见 `Deployment/Provisioner`。
 
 ## 分页
 

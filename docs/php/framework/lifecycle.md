@@ -15,7 +15,7 @@
 传类名时按「构造即装配」执行：
 
 ```php
-new DiscuzApp(function ($app) {
+new App(function ($app) {
   $app->onBootUp(Bootup::class);
   $app->onShutdown(Shutdown::class);
 });

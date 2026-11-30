@@ -1,93 +1,38 @@
-# DiscuzApp
+# Discuz 应用启动
 
-`kernel\Discuz\Foundation\DiscuzApp`  ·  class
-
-源码：`gstudio_kernel/Discuz/Foundation/DiscuzApp.php`
-
-## 声明
+Discuz 插件入口不再使用独立的 `DiscuzApp` 类，统一使用：
 
 ```php
-class DiscuzApp extends App
+use kernel\Foundation\App;
+
+$app = new App(Bootstrap::class);
 ```
 
-父类：[App](/php/api/foundation/app)
+appId 从装配类命名空间自动识别；安装 / 升级 / 卸载脚本没有装配类时，
+从入口文件所在目录识别并去掉 `gstudio_` 前缀。
 
-## 受保护 / 私有属性
-
-| 属性 | 类型 | 可见性 | 说明 |
-|---|---|---|---|
-| `$deployment` | `DiscuzDeployment` | private | — |
-
-## 方法一览
-
-| 方法 | 说明 |
-|---|---|
-| [`__construct()`](#__construct) | 构造：Discuz 基座 + 装配 |
-| [`hook()`](#hook) | — |
-| [`deployment()`](#deployment) | 部署编排器（安装 / 更新 / 卸载） |
-| [`exists()`](#exists) | 当前运行环境是否为 Discuz |
-
-### __construct()
+Discuz 与独立部署的差异由 `Runtime` 处理：
 
 ```php
-public function __construct($setup = null, $appId = null, $kernelId = "gstudio_kernel")
+use kernel\Foundation\Runtime\Runtime;
+
+Runtime::isDiscuz();
+$app->runtime()->storageRoot();
+$app->runtime()->tableName("resources");
 ```
 
-构造：Discuz 基座 + 装配
+- 请求 URI：`DiscuzRuntime::prepareApplication()` 在 App 构造时写入；
+- 数据目录：`data/plugindata/gstudio_{appId}`；
+- 表名：`gstudio_{appId}_{裸表名}`；
+- 入口：`plugin.php?id=gstudio_{appId}&uri=...`；
+- 版本：`?fromversion=` → 插件设置。
 
-装配刻意**不交给父类构造**（`parent::__construct()` 第三参传 null）：本类要先把
-语言包与请求 URI 准备好，Bootstrap 里读 `$app->request()->uri()` 才拿得到真实值。
-因此这里在父类构造之后、URI 写入之后，再显式调 `App::assemble`。
-
-| 参数 | 类型 | 默认值 | 说明 |
-|---|---|---|---|
-| `$setup` | `string|callable|null` | `null` | 装配类名或装配闭包；null 表示只建骨架、不装配 |
-| `$appId` | `string` | `null` | 应用 ID（等于插件目录名） |
-| `$kernelId` | `string` | `"gstudio_kernel"` | 内核 ID，默认 gstudio_kernel；传 null 时用默认值 |
-
-### hook()
-
-```php
-public function hook($uri)
-```
-
-| 参数 | 类型 | 默认值 | 说明 |
-|---|---|---|---|
-| `$uri` | `mixed` | — | — |
-
-### deployment()
-
-```php
-public function deployment()
-```
-
-部署编排器（安装 / 更新 / 卸载）
-
-### exists()
-
-```php
-public static function exists()
-```
-
-当前运行环境是否为 Discuz
-
-靠 Discuz 常量 `IN_DISCUZ` 判断，只看宿主，不依赖是否已经建过应用实例——内核在
-「还没有 App」的早期阶段（自动加载、模型构造、URL 拼装）也要用它。
-
-两类用途：
-- 表名：Discuz 下要带应用前缀，见 `\kernel\Foundation\Database\RDB\Model::platformTableName`；
-- 中间件：[Auth](/php/api/modules/auth/auth) 的构造函数据此在 Discuz 认证与通用认证之间选型。
-
-只回答「宿主是不是 Discuz」，不回答「Discuz 适配层是否装配完整」。
+`Runtime` 的实现与绑定见
+[DiscuzRuntime](/php/api/discuzx/foundation/discuz-x-deployment)。
 
 ## 同目录
 
 - [DiscuzController](/php/api/discuzx/foundation/discuz-x-controller)
-- [DiscuzDeployment](/php/api/discuzx/foundation/discuz-x-deployment)
-- [DiscuzGBKJsonResponse](/php/api/discuzx/foundation/discuz-xgbk-json-response)
-- [DiscuzHookApp](/php/api/discuzx/foundation/discuz-x-hook-app)
-- [DiscuzLang](/php/api/discuzx/foundation/discuz-x-lang)
 - [DiscuzPath](/php/api/discuzx/foundation/discuz-x-path)
 - [DiscuzResponse](/php/api/discuzx/foundation/discuz-x-response)
-- [DiscuzView](/php/api/discuzx/foundation/discuz-x-view)
-
+- [DiscuzRuntime](/php/api/discuzx/foundation/discuz-x-deployment)

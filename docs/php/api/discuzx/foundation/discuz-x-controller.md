@@ -32,7 +32,7 @@ public function verifyFormhash()
 
 ## 同目录
 
-- [DiscuzApp](/php/api/discuzx/foundation/discuz-x-app)
+- [Discuz 应用启动](/php/api/discuzx/foundation/discuz-x-app)
 - [DiscuzDeployment](/php/api/discuzx/foundation/discuz-x-deployment)
 - [DiscuzGBKJsonResponse](/php/api/discuzx/foundation/discuz-xgbk-json-response)
 - [DiscuzHookApp](/php/api/discuzx/foundation/discuz-x-hook-app)

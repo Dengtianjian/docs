@@ -16,10 +16,9 @@ class AuthProvider extends AbilityBaseObject
 
 ## 概述
 
-构造即装配，只做三件事：
+构造即装配，只做两件事：
 - 把 `AuthModule` 登记成应用单例（凭证操作与登录态都挂在它身上）；
-- 按运行环境挂认证中间件（Discuz / 通用）；
-- 有数据库连接时顺手清理过期 token（安装期无连接则跳过）。
+- 通过 `$app->runtime()->authMiddleware()` 选认证中间件（Discuz / 通用）。
 
 业务方法不在这里，见 `AuthModule`；业务侧取用走门面 `Auth`。
 

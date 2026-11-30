@@ -6,89 +6,120 @@
 
 ```
 gstudio_download/Deployment/
-├── Install/Install.php        首次安装
-├── Uninstall/Uninstall.php    卸载
-├── Upgrades/                  版本升级脚本
-│   ├── Upgrade_1_0_1.php
-│   └── Upgrade_1_1_0.php
-└── UpgradeList.php            升级清单（版本 => 类名）
+├── Migrations/               版本迁移（按 id 升序执行）
+│   └── 202611260001_init.php
+└── Provisioner.php           可选：应用私有安装 / 卸载步骤
 ```
 
-## 编排器
+`Provisioner.php` 只有需要建业务表、写种子、创建私有目录的应用才提供，
+例如 super_app 与 download。
 
-`kernel\Foundation\Builtin\Deployment` 负责扫描并执行这些脚本，顺带管理三样东西：
+## 入口
 
-| 文件 / 状态 | 作用 |
-|---|---|
-| `.version` | 当前已安装版本 |
-| `install.lock` | 已安装标记 |
-| `install.key` | 安装密钥（防重装 / 防并行安装） |
+部署挂在 App 下，延迟构建：
 
 ```php
-$deployment = new \kernel\Foundation\Builtin\Deployment($upgradesDir);
+$app = new App(Bootstrap::class);
 
-$deployment->install();          // 首次安装：跑 Install
-$deployment->upgrade();          // 增量升级到最新
-$deployment->upgrade("1.2.0");   // 升级到指定版本
-$deployment->rollback("1.1.0");  // 回滚到指定版本
-$deployment->uninstall();        // 卸载：跑 Uninstall
+$app->deployment()->install();
+$app->deployment()->upgrade();
+$app->deployment()->uninstall();
 ```
 
-配套方法：
+安装 / 升级 / 卸载脚本没有装配类，可以省略 appId：
 
 ```php
-$deployment->installLocked();            // 是否已安装
-$deployment->lockInstall();              // 写 install.lock
-$deployment->refreshInstallKey();        // 重新生成 install.key
-$deployment->verifiyInstallKey($key);    // 校验安装密钥
-$deployment->resetVersion("1.0.0");      // 手动改版本号（慎用）
-```
+$app = new App();
 
-版本比较是静态工具：
-
-```php
-Deployment::parseSemver("1.2.3-beta");        // 解析成可比较的形式
-Deployment::compare("1.2.0", "1.1.9");        // -1 / 0 / 1
-Deployment::compare("1.2.0", ">=1.1.0");      // 支持运算符形式
-```
-
-## Discuz 下的入口
-
-`DiscuzApp::deployment()` 返回针对扩展包布局的实例，安装脚本直接用它：
-
-```php
-// install.php
-$app = new \kernel\Discuz\Foundation\DiscuzApp(null, "gstudio_download");
 $app->deployment()->install();
 ```
 
-## 写一个升级脚本
+appId 优先从装配类命名空间推导；没有装配类时取入口文件所在目录，
+并去掉 `gstudio_` 前缀。项目名统一不带 `gstudio_`。
+
+## `Deployment`
+
+`kernel\Foundation\Deployment\Deployment` 负责：
+
+| 方法 | 说明 |
+|---|---|
+| `install()` | 建数据 / 存储目录、应用安装、迁移基线、版本记录 |
+| `upgrade()` | 按版本基线执行迁移并持久化版本 |
+| `rollback()` | 回滚指定版本或最后一个 batch |
+| `uninstall()` | 应用卸载、迁移记录清理、运行时数据清理 |
+| `pending()` | 待执行迁移 ID |
+| `status()` | 部署状态快照 |
+
+前后台的差异由 `Runtime` 收敛，`Deployment` 不判断 Discuz：
+
+| 环境 | 已安装版本 | 升级后 |
+|---|---|---|
+| 独立部署 | `{data}/.version` | 写回 `.version` |
+| Discuz | `?fromversion=` → 插件设置 | 由 Discuz 插件管理器维护 |
+
+## 应用私有步骤
+
+实现 `kernel\Foundation\Deployment\AppProvisioner`，放在
+`{appId}\Deployment\Provisioner`：
 
 ```php
-namespace gstudio_download\Deployment\Upgrades;
+namespace gstudio_download\Deployment;
 
-class Upgrade_1_1_0
+use gstudio_download\Deployment\Install\Install;
+use kernel\Foundation\Application\Application;
+use kernel\Foundation\Deployment\AppProvisioner;
+
+class Provisioner implements AppProvisioner
 {
-  public function upgrade()
+  public function install(Application $app): void
   {
-    // 加字段、迁数据、建索引
+    new Install();
   }
 
-  public function rollback()
+  public function uninstall(Application $app): void
   {
-    // 可选：回滚逻辑
+    // 删表、删私有文件
   }
 }
 ```
 
-升级按版本号从小到大依次执行；每个脚本的 `upgrade()` 必须可重复执行或自行保证幂等。
+## 迁移文件
 
-## 与装配的关系
+迁移是普通 PHP 文件，`return` 一个实现 `kernel\Foundation\Builtin\Migration` 的对象：
 
-- 安装 / 升级脚本运行时框架处于**装配完成**状态，可以直接用容器、模型、设置；
-- 但**数据库可能还没有连接**（首次安装），所以读取数据的逻辑要判断 `Connections::getDrivers()`；
-- 卸载时不要删除别的应用的数据。
+```php
+use kernel\Foundation\Builtin\Migration;
 
-## 错误处理
+return new class implements Migration
+{
+  public function id()      { return "202611260001_add_user_profile"; }
+  public function version() { return "1.3.3"; }
+  public function up()      { /* 加字段、迁数据、建索引 */ }
+  public function down()    { /* 回滚 */ }
+};
+```
 
-脚本抛 `kernel\Foundation\Exception\Error` 会中止流程并把消息回传给调用方；已执行的版本不会自动回滚，需要显式 `rollback()`。
+- 执行顺序由 `id()` 升序决定；
+- 执行状态写入 `{data}/migrations.json`；
+- 首次升级没有记录文件时，按已安装版本把历史迁移标记为已执行；
+- 新装环境由 `install()` 把当前全部迁移直接标记为已执行。
+
+## CLI
+
+```bash
+php kernel/console upgrade --app=download
+php kernel/console upgrade --app=download --to=1.3.3
+php kernel/console migrate --app=download
+```
+
+`migrate` 与 `upgrade` 是同一个操作的两个入口名；`Migrator` 只是内部执行器，
+不再作为独立业务概念。
+
+## 卸载顺序
+
+1. `Provisioner::uninstall()`：应用删自己的业务表与私有数据；
+2. 删除迁移记录 `migrations.json`；
+3. 运行时清理：独立部署删除 `.version`；Discuz 删除站点
+   `data/plugindata/{appId}`（目录名带 `gstudio_`）。
+
+卸载不会删除插件源码目录。

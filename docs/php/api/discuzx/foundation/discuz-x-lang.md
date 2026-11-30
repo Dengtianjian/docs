@@ -26,7 +26,7 @@ class DiscuzLang
 
 ## 加载时机
 
-`DiscuzApp::__construct` 在应用启动时按站点 `CHARSET` 加载 `utf-8` / `gbk`，
+应用启动流程 在应用启动时按站点 `CHARSET` 加载 `utf-8` / `gbk`，
 因此业务代码直接 `value` 即可，无需自己 `load`。
 
 ## 使用方式
@@ -89,7 +89,7 @@ public static function load($filePath, $basePath = null)
 2. 载入文件 —— 语言包文件末尾自行调用 `add` 完成注册；
 若文件 `return` 了数组，返回值也在此注册。
 
-由 `DiscuzApp::__construct` 在应用启动时调用（内核自带语言包 → `$basePath = Path::kernel()`）。
+由 应用启动流程 在应用启动时调用（内核自带语言包 → `$basePath = Path::kernel()`）。
 
 | 参数 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
@@ -200,7 +200,7 @@ public static function all()
 
 ## 同目录
 
-- [DiscuzApp](/php/api/discuzx/foundation/discuz-x-app)
+- [Discuz 应用启动](/php/api/discuzx/foundation/discuz-x-app)
 - [DiscuzController](/php/api/discuzx/foundation/discuz-x-controller)
 - [DiscuzDeployment](/php/api/discuzx/foundation/discuz-x-deployment)
 - [DiscuzGBKJsonResponse](/php/api/discuzx/foundation/discuz-xgbk-json-response)

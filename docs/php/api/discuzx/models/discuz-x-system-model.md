@@ -16,14 +16,11 @@ class DiscuzSystemModel extends Model
 
 ## 概述
 
-面向 Discuz 自带的数据表（`common_*`、`forum_*` 等），把系统表与框架通用模型的两点差异
+面向 Discuz 自带的数据表（`common_*`、`forum_*` 等），把系统表与业务表的两点差异
 收敛到基类，子类只需声明**裸表名**：
 
-1. **表名补 Discuz 的 `tablepre` 前缀**：子类把 `$tableName` 写成不带前缀的表名
-（如 `common_member`），构造时经 `\DB::table` 解析为真实表名
-（站点 `tablepre = 'pre_'` 时即 `pre_common_member`）。
-`\DB::table` 是 Discuz 官方入口（`DB::table()` → `db_driver_mysqli::table_name()`），
-会连带处理 Discuz 的分表映射。
+1. **表名只补站点 `tablepre`，不拼应用 id**：构造完成后把表名重置为
+`\DB::table` 的结果。
 2. **默认不维护时间戳字段**：关闭 `created_at` / `updated_at` 的自动填充
 （`Model::$timestamps` 与 `Model::$queryTimestamps` 一并关闭）。
 Discuz 系统表用自身的时间字段命名（如 `dateline`），不遵循本框架的约定，
@@ -57,7 +54,6 @@ protected $primaryKey = "uid";
 ## 相关
 
 - [Model](/php/api/foundation/database/rdb/model) 通用关系型模型基类
-- `DiscuzAddonModel` 插件自建表模型基类
 
 ## 受保护 / 私有属性
 
@@ -70,7 +66,7 @@ protected $primaryKey = "uid";
 
 | 方法 | 说明 |
 |---|---|
-| [`__construct()`](#__construct) | 构造 |
+| [`__construct()`](#__construct) | 系统表名只补站点前缀，不拼应用 id |
 
 ### __construct()
 
@@ -78,16 +74,13 @@ protected $primaryKey = "uid";
 public function __construct($tableName = null)
 ```
 
-构造
-
-表名解析顺序：入参 → 子类声明的 `$tableName` → `Model::getDefaultTableName` 按类名推断。
-取到裸表名后交给 `\DB::table` 补上 Discuz 的 `tablepre` 前缀，再交父类完成初始化。
+建立基础模型状态后，将表名重置为 `\DB::table($rawTableName)`。
 
 | 参数 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
-| `$tableName` | `string|null` | `null` | 不含 Discuz 前缀的表名；为空时取子类声明的 `$tableName` |
+| `$tableName` | `string|null` | `null` | 裸表名 |
 
 ## 同目录
 
-- [DiscuzAddonModel](/php/api/discuzx/models/discuz-x-addon-model)
+- [Model](/php/api/foundation/database/rdb/model)
 

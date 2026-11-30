@@ -301,6 +301,10 @@ public function call(callable $callback)
 执行期间把本应用压进装配上下文，结束后恢复；解决跨应用调用静态服务时，
 里头的 `new Model` 按当前主运行应用解析的问题。**不改变** `Applications::current()`。
 
+只影响 `new` / 构造期归属，**不影响门面**：`Setting::`、`Auth::`、`Storage::`
+仍固定解析 `Applications::current()`。跨应用读设置 / 鉴权请用
+`$app->setting()` / `$app->auth()`，不要依赖 `call()`。
+
 可嵌套；回调抛异常也会正确出栈。只负责上下文，不保证本应用已装配。
 
 | 参数 | 类型 | 默认值 | 说明 |

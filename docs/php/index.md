@@ -14,7 +14,9 @@
 gstudio_kernel/
 ├── Foundation/          框架基础设施
 │   ├── Application/       App / Application / Applications / Container / Identity
-│   ├── Builtin/           框架自带组件：Cache Config Event Lifecycle Log Deployment
+│   ├── Builtin/           框架自带组件：Cache Config Event Lifecycle Log Migration Migrator
+│   ├── Deployment/        安装 / 升级 / 卸载：Deployment AppProvisioner
+│   ├── Runtime/           运行时门面：Runtime AppRuntime
 │   ├── HTTP/              Request / Response / URL / Curl
 │   ├── Router/            路由定义与解析
 │   ├── Controller/        控制器基类

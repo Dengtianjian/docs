@@ -5,9 +5,9 @@
 一个**应用** = 一个应用 ID + 一个容器 + 一份装配记录。它同时是「业务的边界」和「数据的边界」：
 
 ```php
-$app = new \kernel\Discuz\Foundation\DiscuzApp(AppBootstrap::class, "gstudio_super_app");
+$app = new \kernel\Foundation\App(AppBootstrap::class);
 
-$app->appId();      // "gstudio_super_app"
+$app->appId();      // "super_app"
 $app->container();  // 它自己的容器
 $app->assembled();  // 是否已经跑完装配
 ```
@@ -18,10 +18,10 @@ $app->assembled();  // 是否已经跑完装配
 ## 装配：两个阶段
 
 ```php
-new DiscuzApp(Bootstrap::class, "gstudio_super_app");
+new App(Bootstrap::class);
 ```
 
-1. **注册**：应用对象创建后立刻登记进 `Applications`，此后 `Applications::get("gstudio_super_app")` 就能拿到它；
+1. **注册**：应用对象创建后立刻登记进 `Applications`，此后 `Applications::get("super_app")` 就能拿到它；
 2. **装配**：执行 Bootstrap（`setup` 参数），完成后 `assembled()` 变成 `true`。
 
 两者的区别很重要：
@@ -71,9 +71,9 @@ $this->app()->import(StorageModule::class, "gstudio_super_app", "storage");
 ```php
 private function registerMainApp()
 {
-  $mainApp = Applications::get("gstudio_super_app");
+  $mainApp = Applications::get("super_app");
   if ($mainApp === null || !$mainApp->assembled()) {
-    new DiscuzApp(AppBootstrap::class, "gstudio_super_app");
+    new App(AppBootstrap::class);
   }
 }
 ```
@@ -115,5 +115,7 @@ private function registerMainApp()
 注意：
 
 - `call()` 只压装配上下文，**不改变** `Applications::current()`；
+- `call()` 只影响 `new` / 构造期归属，**不影响门面**：`Setting::`、`Auth::`、`Storage::`
+  仍按 `current()` 解析；跨应用读设置 / 鉴权用 `$app->setting()` / `$app->auth()`；
 - 混合应用调用里，外部应用的模型要显式 `get()->make()` 或 import，不能 `new`；
 - 对象 import（`import($app->setting(), "setting")`）只适合单例服务；模型用类名 import 或每次 `make()`。

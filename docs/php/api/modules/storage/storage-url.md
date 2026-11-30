@@ -235,6 +235,10 @@ public function build()
 构建结果写回父类的公开属性（`protocol` / `host` / `port` / `pathName` / `queryParams`），
 不返回字符串。
 
+应用内路径到实际入口的转换交给 `Runtime::route()`：Discuz 下补成
+`plugin.php?id={appId}&uri={path}`，独立部署直接使用原路径。`id` / `uri` 在签名之后合并，
+不参与签名。
+
 ### toString()
 
 ```php
